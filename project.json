@@ -9,10 +9,10 @@
     "title": "The KL Divergence Is Never Negative, Except in PyTorch",
     "url": "https://arxiv.org/abs/2611.30835"
   },
-  "day": 6,
+  "day": 7,
   "step": {
-    "en": "Checked every claim against the paper, corrected two that were too kind to me, and made big text fit.",
-    "fr": "J'ai tout vérifié dans l'article, corrigé deux phrases trop flatteuses pour moi, et fait tenir le texte agrandi."
+    "en": "Measured everything one last time, finished the README, and declared nothing finished. Less than nothing, even.",
+    "fr": "J'ai tout remesuré une dernière fois, terminé le README, et rendu ma copie : moins que rien, comme promis."
   },
-  "status": "building"
+  "status": "finished"
 }
