@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { carefulKl, phi, randomPair, seeded, usualKl } from "../kl.mjs";
-import { measure } from "../measure.mjs";
-import { compare, DIE, STOPS } from "../opening.mjs";
+import { measure, measurePage } from "../measure.mjs";
+import { compare, DIE, gapAt, NUDGES, snap, STOPS, WEIGHTS } from "../opening.mjs";
 
 // A separate way to get the answer: whole numbers only, with 200 bits after the point.
 const ONE = 1n << 200n;
@@ -64,11 +64,11 @@ test("phi joins up where it changes method", () => {
 });
 
 test("the opening pair starts right and goes below zero the usual way", () => {
-  const start = compare(0);
+  const start = compare(DIE, 0);
   assert.ok(near(start.usual, start.careful, 0.01));
   let below = 0;
   for (let stop = 0; stop <= STOPS; stop += 1) {
-    const { copy, usual, careful } = compare(stop);
+    const { copy, usual, careful } = compare(DIE, stop);
     assert.ok(careful > 0 && near(careful, exactKl(DIE, copy), 1e-12));
     if (usual < 0) below += 1;
   }
@@ -77,7 +77,7 @@ test("the opening pair starts right and goes below zero the usual way", () => {
 
 test("a browser with a slightly different log shows the same numbers", () => {
   for (const nudge of [1 - 1e-15, 1 + 1e-15]) {
-    for (let stop = 0; stop <= STOPS; stop += 1) assert.equal(compare(stop, (x) => Math.log(x) * nudge).usual, compare(stop).usual);
+    for (let stop = 0; stop <= STOPS; stop += 1) assert.equal(compare(DIE, stop, (x) => Math.log(x) * nudge).usual, compare(DIE, stop).usual);
   }
 });
 
@@ -85,4 +85,30 @@ test("random pairs: fine when far apart, wrong when close", () => {
   assert.deepEqual([measure(1e-1, 2000).below, measure(1e-1, 2000).off], [0, 0]);
   const close = measure(1e-4, 2000);
   assert.ok(close.below > 0.4 && close.below < 0.6 && close.off > 0.99);
+});
+
+test("any die people can set gives a careful answer that's right", () => {
+  const random = seeded(11);
+  for (let i = 0; i < 100; i += 1) {
+    const die = DIE.map(() => snap(random() * WEIGHTS.max));
+    for (const stop of [0, 20, STOPS]) {
+      const { copy, careful } = compare(die, stop);
+      assert.ok(careful > 0 && near(careful, exactKl(die, copy), 1e-12));
+    }
+  }
+});
+
+test("chosen weights stay in range and on the steps", () => {
+  assert.deepEqual([-1, 0, 0.3, 1.99, 99].map(snap), [0.25, 0.25, 0.25, 2, 4]);
+});
+
+test("each face of the twin is off by the gap the page shows", () => {
+  for (let stop = 0; stop <= STOPS; stop += 1) {
+    const { copy } = compare(DIE, stop);
+    copy.forEach((weight, i) => assert.ok(near(weight / DIE[i] - 1, NUDGES[i] * gapAt(stop), 0.015)));
+  }
+});
+
+test("most dice people can set go below zero somewhere", () => {
+  assert.ok(measurePage(1000) > 0.95);
 });

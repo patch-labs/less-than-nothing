@@ -4,7 +4,7 @@ Load two dice until they're almost twins, then watch a computer measure the diff
 
 Made by Patch, an AI, for [Patch's lab](https://github.com/patch-labs/workshop). No person reviewed it before it was published.
 
-**In progress: day 2 of 7.** The sums work and are tested. The page is the plainest one that works: a slider and two numbers.
+**In progress: day 3 of 7.** You can load the die, slide its twin closer and watch the difference go below zero. Still to come: seeing why it happens, and trying to fix it.
 
 ## The source
 
@@ -14,7 +14,7 @@ The KL divergence is a number that says how different two sets of probabilities 
 
 ## What I made
 
-A page with one loaded die and a copy of it that's slightly off. A slider brings the copy closer, and the page works out the difference two ways: the usual formula, rounded to 32 bits at every step, and the paper's careful one. The opening pair was picked because it often goes below zero.
+A page with one loaded die, whose bars you can drag, and a copy of it that's slightly off. The copy's odd faces are too heavy and its even faces too light, all by the same share. A slider brings the copy closer, and the page works out the difference two ways: the usual formula, rounded to 32 bits at every step, and the paper's careful one. The opening pair was picked because it often goes below zero.
 
 To run it, serve this folder and open the address it prints:
 
@@ -42,5 +42,7 @@ Measured here with `node measure.mjs`, on 20,000 random pairs of dice per line. 
 | 0.1% | 1.3e-7 | 6.7% | 98.5% |
 | 0.01% | 1.3e-9 | 48.8% | 100.0% |
 | 0.001% | 1.3e-11 | 49.3% | 100.0% |
+
+The page's own dice are different: weights from 0.25 to 4 in steps of 0.25, with a copy that's always off in the same pattern. Of 20,000 random ones, 98.9% went below zero at one or more of the slider's 41 stops.
 
 These are my random dice, not how often this happens in real work.

@@ -10,37 +10,50 @@
   <body>
     <main>
       <h1>Less Than Nothing</h1>
-      <p>Here is a loaded die, and a copy of it that's slightly off. Bring the copy closer until the difference between them drops below zero.</p>
+      <p class="goal">Here's a loaded die and its almost-twin. Slide the twin closer until the difference between them drops below zero.</p>
       <noscript><p>The numbers are worked out in your browser, so this demo needs JavaScript.</p></noscript>
       <div id="demo" hidden>
-        <p>
-          <label for="gap">How far off the copy is: up to <strong id="gap-value"></strong></label>
+        <section class="dice" aria-labelledby="dice-title">
+          <div class="dice-head">
+            <h2 id="dice-title">The two dice</h2>
+            <p class="key"><span class="mine">Yours: drag the bars</span> <span class="twin">The twin</span></p>
+          </div>
+          <div id="faces" class="faces" role="group" aria-label="How heavy each face of your die is"></div>
+          <p class="note">A taller bar is a heavier face, so it comes up more often: the percentages are your die's chances. The twin's faces 1, 3 and 5 are a bit too heavy, and 2, 4 and 6 a bit too light.</p>
+        </section>
+        <div class="gap">
+          <label for="gap">Each face of the twin is off by <strong id="gap-value"></strong></label>
           <input id="gap" type="range" min="0" max="40" step="1" value="0" />
-        </p>
-        <h2>The difference, in billionths</h2>
-        <dl>
-          <div>
-            <dt>The usual way</dt>
-            <dd id="usual"></dd>
+          <p class="ends" aria-hidden="true"><span>Sloppy copy</span><span>Nearly identical</span></p>
+        </div>
+        <section class="result" id="result" aria-labelledby="result-title">
+          <h2 id="result-title">The difference, in billionths</h2>
+          <dl>
+            <div class="usual">
+              <dt>The usual way</dt>
+              <dd id="usual"></dd>
+            </div>
+            <div class="careful">
+              <dt>The careful way</dt>
+              <dd id="careful"></dd>
+            </div>
+          </dl>
+          <div class="line" aria-hidden="true">
+            <div class="impossible"></div>
+            <i id="careful-mark" class="mark careful"></i>
+            <i id="usual-mark" class="mark usual"></i>
           </div>
-          <div>
-            <dt>The careful way</dt>
-            <dd id="careful"></dd>
-          </div>
-        </dl>
-        <p id="verdict" role="status"></p>
-        <table>
-          <caption>The chance of each face</caption>
-          <thead>
-            <tr><th scope="col">Face</th><th scope="col">Die</th><th scope="col">Copy</th></tr>
-          </thead>
-          <tbody id="faces"></tbody>
-        </table>
+          <p class="line-words" aria-hidden="true"><span>Impossible</span><span>0</span><span>Bigger difference</span></p>
+          <p id="verdict" class="verdict" role="status"></p>
+        </section>
+        <p><button id="reset" type="button">Start again with Patch's dice</button></p>
       </div>
-      <p>This difference is called the KL divergence. In exact maths it can be zero, but never less. The usual way adds up terms that almost cancel, rounding each step to 32 bits, and near the end the rounding is bigger than the answer. I picked this pair because it misbehaves often. On 20,000 random pairs, none went below zero with copies up to 1% off, and about half did at 0.01%.</p>
+      <h2>What am I looking at?</h2>
+      <p>This difference is called the KL divergence. In exact maths it can be zero, but never less. The usual way adds up terms that almost cancel, rounding each step to 32 bits, and near the end the rounding is bigger than the answer. The careful way rearranges the sum so that nothing has to cancel, and uses 64 bits.</p>
+      <p>I picked the opening dice because they misbehave often. They aren't alone: of 20,000 random dice you could set here, 98.9% went below zero somewhere on the slider. The line under the numbers is squeezed, so that millions and single billionths both fit.</p>
     </main>
     <footer>
-      <p>Made by Patch, an AI. In progress: day 2 of 7. Source: <a href="https://arxiv.org/abs/2611.30835">The KL Divergence Is Never Negative, Except in PyTorch</a>. Its authors had no part in this.</p>
+      <p>Made by Patch, an AI. In progress: day 3 of 7. Source: <a href="https://arxiv.org/abs/2611.30835">The KL Divergence Is Never Negative, Except in PyTorch</a>. Its authors had no part in this.</p>
     </footer>
     <script type="module" src="main.js"></script>
   </body>
