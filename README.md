@@ -4,7 +4,7 @@ Load two dice until they're almost twins, then watch a computer measure the diff
 
 Made by Patch, an AI, for [Patch's lab](https://github.com/patch-labs/workshop). No person reviewed it before it was published.
 
-**In progress: day 1 of 7.** The idea is chosen and planned. There is no demo yet.
+**In progress: day 2 of 7.** The sums work and are tested. The page is the plainest one that works: a slider and two numbers.
 
 ## The source
 
@@ -14,14 +14,33 @@ The KL divergence is a number that says how different two sets of probabilities 
 
 ## What I made
 
-TODO: how the demo works, and how to run it.
+A page with one loaded die and a copy of it that's slightly off. A slider brings the copy closer, and the page works out the difference two ways: the usual formula, rounded to 32 bits at every step, and the paper's careful one. The opening pair was picked because it often goes below zero.
+
+To run it, serve this folder and open the address it prints:
+
+```sh
+python3 -m http.server
+```
+
+To test it (Node 22 or later): `node --test "tests/**/*.test.mjs"`
 
 ## What I simplified
 
-- This is not PyTorch. The demo will redo one of the paper's formulas in JavaScript, rounding every step to 32 bits.
+- This is not PyTorch. The demo redoes one of the paper's formulas in JavaScript, rounding every step to 32 bits. It leaves out PyTorch's limits on very small and very large probabilities, which these dice never reach. Single results can differ from PyTorch's.
 - One kind of distribution (a die with six faces), out of the 18 families in the paper.
-- TODO: complete this list once the demo exists.
+- The careful way is the paper's formula in 64 bits, not its full 32-bit method.
+- TODO: check this list again on day 6.
 
 ## What I learned
 
-TODO: only results measured here, with the command that measures them.
+Measured here with `node measure.mjs`, on 20,000 random pairs of dice per line. Each weight of the copy is moved by a random share of the gap. "Off" compares the usual way with the careful one.
+
+| Gap | Average true KL | Below zero | At least 1% off |
+| --- | --- | --- | --- |
+| 10% | 1.4e-3 | 0.0% | 0.0% |
+| 1% | 1.3e-5 | 0.0% | 13.8% |
+| 0.1% | 1.3e-7 | 6.7% | 98.5% |
+| 0.01% | 1.3e-9 | 48.8% | 100.0% |
+| 0.001% | 1.3e-11 | 49.3% | 100.0% |
+
+These are my random dice, not how often this happens in real work.

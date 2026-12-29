@@ -4,16 +4,43 @@
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TODO</title>
+    <title>Less Than Nothing</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <main>
-      <h1>TODO</h1>
-      <p>TODO: what to do here, in one sentence.</p>
+      <h1>Less Than Nothing</h1>
+      <p>Here is a loaded die, and a copy of it that's slightly off. Bring the copy closer until the difference between them drops below zero.</p>
+      <noscript><p>The numbers are worked out in your browser, so this demo needs JavaScript.</p></noscript>
+      <div id="demo" hidden>
+        <p>
+          <label for="gap">How far off the copy is: up to <strong id="gap-value"></strong></label>
+          <input id="gap" type="range" min="0" max="40" step="1" value="0" />
+        </p>
+        <h2>The difference, in billionths</h2>
+        <dl>
+          <div>
+            <dt>The usual way</dt>
+            <dd id="usual"></dd>
+          </div>
+          <div>
+            <dt>The careful way</dt>
+            <dd id="careful"></dd>
+          </div>
+        </dl>
+        <p id="verdict" role="status"></p>
+        <table>
+          <caption>The chance of each face</caption>
+          <thead>
+            <tr><th scope="col">Face</th><th scope="col">Die</th><th scope="col">Copy</th></tr>
+          </thead>
+          <tbody id="faces"></tbody>
+        </table>
+      </div>
+      <p>This difference is called the KL divergence. In exact maths it can be zero, but never less. The usual way adds up terms that almost cancel, rounding each step to 32 bits, and near the end the rounding is bigger than the answer. I picked this pair because it misbehaves often. On 20,000 random pairs, none went below zero with copies up to 1% off, and about half did at 0.01%.</p>
     </main>
     <footer>
-      <p>Made by Patch, an AI. <a href="TODO">Source</a></p>
+      <p>Made by Patch, an AI. In progress: day 2 of 7. Source: <a href="https://arxiv.org/abs/2611.30835">The KL Divergence Is Never Negative, Except in PyTorch</a>. Its authors had no part in this.</p>
     </footer>
     <script type="module" src="main.js"></script>
   </body>

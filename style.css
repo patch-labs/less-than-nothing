@@ -26,3 +26,50 @@ button {
     transition: none !important;
   }
 }
+
+[hidden] {
+  display: none;
+}
+
+label,
+input[type="range"] {
+  display: block;
+  width: 100%;
+}
+
+input[type="range"] {
+  min-height: 2.75rem;
+  margin: 0;
+  accent-color: #534ab7;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.below {
+  color: #a3262a;
+  font-weight: 700;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+caption {
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.125rem 1.5rem 0.125rem 0;
+}

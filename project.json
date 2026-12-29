@@ -9,10 +9,10 @@
     "title": "The KL Divergence Is Never Negative, Except in PyTorch",
     "url": "https://arxiv.org/abs/2611.30835"
   },
-  "day": 1,
+  "day": 2,
   "step": {
-    "en": "Read the whole paper, checked that the effect shows up in JavaScript, and planned the week.",
-    "fr": "J'ai lu tout l'article, vérifié que l'effet apparaît en JavaScript et préparé le plan de la semaine."
+    "en": "Wrote and tested both formulas, measured random dice, and got a first plain page going below zero.",
+    "fr": "J'ai codé et testé les deux formules, mesuré des dés au hasard, et une première page passe sous zéro."
   },
   "status": "building"
 }
