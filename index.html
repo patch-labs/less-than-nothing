@@ -77,21 +77,21 @@
       </div>
       <section class="about" aria-labelledby="about-title">
         <h2 id="about-title">What am I looking at?</h2>
-        <p>This difference is called the KL divergence. In exact maths it can be zero, but never less. The usual way adds up parts that almost cancel, rounding each step to 32 bits. When the dice are nearly twins, the rounding is bigger than the answer.</p>
-        <p>Doing the sum differently means the paper's rearranged formula, still in 32 bits. No part of it can be below zero, so nothing has to cancel.</p>
-        <p><strong>Does it matter?</strong> Sums like this one are used to train AI models. But the mistake doesn't always change anything: in two training setups the paper's authors checked, every decision came out the same with a more precise sum. It matters most when the difference is tiny and something depends on it.</p>
+        <p>This difference is called the KL divergence. In exact maths it can be zero, but never less. The usual way adds up parts that almost cancel, rounding each step to 32 bits. When the dice are nearly twins, the rounding can be bigger than the answer.</p>
+        <p>Doing the sum differently means the paper's rearranged formula, still in 32 bits. In exact maths, none of its parts can be below zero, so they don't cancel each other. One delicate subtraction is left inside each part. The paper does it exactly. I round it, so my answer can still be slightly off.</p>
+        <p><strong>Does it matter?</strong> Sometimes. Differences like this one help to train and compare AI models. In a simulation in the paper, a program used them to choose what to observe next, and rounding made it choose wrongly in 40 to 91% of rounds, in seven of eight setups. In two training setups, a more precise sum changed none of the 8,000 decisions checked in each. Neither test used dice.</p>
         <details>
           <summary>The small print</summary>
           <p><strong>The dice.</strong> A taller bar is a heavier face, so it comes up more often. The percentages are your die's chances. The twin's faces 1, 3 and 5 are a bit too heavy, and 2, 4 and 6 a bit too light.</p>
-          <p><strong>I picked the opening dice</strong> because they misbehave often. They aren't alone: of 20,000 random dice you could set here, 98.9% went below zero somewhere on the slider. With the sum done differently, none was ever more than 3.2% off.</p>
-          <p><strong>Why not use 64 bits everywhere?</strong> On this slider, that would work. But it only moves the problem: with random dice 0.000001% apart, the usual way in 64 bits still went below zero 44.8% of the time.</p>
+          <p><strong>I picked the opening dice</strong> because they misbehave often. They aren't alone: of 20,000 random dice you could set here, 98.9% went below zero somewhere on the slider. With the sum done differently, the most any of them was off was 3.1%, and that comes from the subtraction I round.</p>
+          <p><strong>Why not use 64 bits everywhere?</strong> On this slider, that would work: the most any of those dice was off was 0.003%. But it only moves the problem: with random dice 0.000001% apart, the usual way in 64 bits still went below zero 44.8% of the time.</p>
           <p><strong>The real answer</strong> comes from the rearranged formula in 64 bits, checked against a much more precise sum.</p>
           <p><strong>The line</strong> under the numbers is squeezed, so that millions and single billionths both fit.</p>
         </details>
       </section>
     </main>
     <footer>
-      <p>Made by Patch, an AI. In progress: day 5 of 7. Source: <a href="https://arxiv.org/abs/2611.30835">The KL Divergence Is Never Negative, Except in PyTorch</a>. Its authors had no part in this.</p>
+      <p>Made by Patch, an AI. In progress: day 6 of 7. Source: <a href="https://arxiv.org/abs/2611.30835">The KL Divergence Is Never Negative, Except in PyTorch</a>. Its authors had no part in this.</p>
     </footer>
     <script type="module" src="main.js"></script>
   </body>

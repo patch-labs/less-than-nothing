@@ -28,19 +28,22 @@ export function phi(x, round = f64) {
   return round(round(round(x * x) / round(2 + x)) - round(round(2 * s) * round(z * series)));
 }
 
-/** What each face adds in the careful formula, p phi(rho). Every term is zero or more, so nothing has to cancel. */
-export function carefulTerms(x, y, round = f64) {
-  const sumX = addUp(x.map(round), round);
-  const sumY = addUp(y.map(round), round);
-  return x.map((value, i) => {
-    const weight = round(value);
-    const rest = round(round(round(y[i]) * sumX) - round(weight * sumY));
+/**
+ * What each face adds in the careful formula, p phi(rho). In exact maths every term is zero or more, so the terms don't cancel.
+ * One subtraction of nearly equal numbers is left, in `rest`. The paper does it exactly. `inner` is how it's rounded here.
+ */
+export function carefulTerms(x, y, round = f64, inner = round) {
+  const [a, b] = [x.map(round), y.map(round)];
+  const [sumX, sumY] = [addUp(a, round), addUp(b, round)];
+  const [innerX, innerY] = [addUp(a, inner), addUp(b, inner)];
+  return a.map((weight, i) => {
+    const rest = round(inner(b[i] * innerX) - inner(weight * innerY));
     return round(round(weight / sumX) * phi(round(rest / round(weight * sumY)), round));
   });
 }
 
 export const usualKl = (x, y, round = f32, log = Math.log) => addUp(usualTerms(x, y, round, log), round);
-export const carefulKl = (x, y, round = f64) => addUp(carefulTerms(x, y, round), round);
+export const carefulKl = (x, y, round = f64, inner = round) => addUp(carefulTerms(x, y, round, inner), round);
 
 /** The copy: each weight moved by its own share (from -1 to 1) of the gap, stored in 32 bits unless told otherwise. */
 export const copyDie = (die, nudges, gap, round = f32) => die.map((weight, i) => round(weight * (1 + gap * nudges[i])));

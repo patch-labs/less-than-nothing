@@ -114,7 +114,11 @@ test("most dice people can set go below zero somewhere", () => {
 });
 
 test("the sum done differently stays right in 32 bits, on any die people can set", () => {
-  assert.ok(measurePage(1000).worst < 0.04);
+  const { rearranged, exactInside, usual64 } = measurePage(1000).worst;
+  assert.ok(rearranged < 0.04);
+  // What the page blames for the rest: one rounded subtraction. And its claim that 64 bits are enough on this slider.
+  assert.ok(exactInside < 1e-6);
+  assert.ok(usual64 < 1e-4);
   assert.equal(measure(1e-5, 2000, { way: carefulKl }).below, 0);
 });
 

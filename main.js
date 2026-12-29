@@ -97,7 +97,7 @@ const rows = DIE.map((_, i) => {
   return { adds, bar, mistake: make("td", "", row) };
 });
 
-function verdict(fix, usual, careful) {
+function verdict(fix, usual, careful, atEnd) {
   if (fix === "different") return "Same 32 bits, different sum. It lands on the real answer, or very near.";
   if (fix === "clamp") {
     if (usual < 0) return "Zero! The minus sign is gone. The mistake isn't: they're still not identical.";
@@ -105,8 +105,9 @@ function verdict(fix, usual, careful) {
   }
   if (usual < 0) return "Less than nothing. Impossible, and yet.";
   if (usual === 0) return "Exactly zero: it swears they're identical. They aren't.";
-  if (Math.abs(usual - careful) > careful / 2) return "More than nothing, but badly wrong. Keep going.";
-  return "Still more than nothing. Keep going.";
+  const next = atEnd ? "Try sliding back, or change your die." : "Keep going.";
+  if (Math.abs(usual - careful) > careful / 2) return `More than nothing, but badly wrong. ${next}`;
+  return `Still more than nothing. ${next}`;
 }
 
 function showSum({ copy, usual, careful, fixed }, fix) {
@@ -124,7 +125,7 @@ function showSum({ copy, usual, careful, fixed }, fix) {
   setText(byId("total"), billionths(total));
   setText(byId("mistakes"), mistakeText(total - careful));
   setText(byId("why-parts"), differently
-    ? "Rearranged, no face takes anything away. Nothing has to cancel, so the mistakes stay tiny next to the answer."
+    ? "Rearranged, no face takes anything away. The parts no longer cancel each other, so the mistakes stay small next to the answer."
     : "Some faces add, others take away, and together they almost cancel. The answer is the little that's left.");
   const story = `The real answer is ${billionths(careful)}. Rounding moves it by ${mistakeText(total - careful)}, so the sum comes to ${billionths(total)}`;
   setText(byId("why-total"), fix === "clamp" && usual < 0 ? `${story}. Then you call that 0.` : `${story}.`);
@@ -158,7 +159,7 @@ function show() {
   byId("usual-mark").style.left = place(says);
   byId("careful-mark").style.left = place(careful);
   byId("result").classList.toggle("below", says < 0);
-  const words = verdict(fix, usual, careful);
+  const words = verdict(fix, usual, careful, Number(slider.value) === STOPS);
   setText(byId("verdict"), words);
   showSum(result, fix);
   return `Computer says ${billionths(says)} billionths. Real answer: ${billionths(careful)}. ${words}`;

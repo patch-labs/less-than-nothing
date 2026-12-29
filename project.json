@@ -9,10 +9,10 @@
     "title": "The KL Divergence Is Never Negative, Except in PyTorch",
     "url": "https://arxiv.org/abs/2611.30835"
   },
-  "day": 5,
+  "day": 6,
   "step": {
-    "en": "Gave the page its own look, fitted it to phones and wide screens, and taught it not to chatter at screen readers.",
-    "fr": "J'ai donné son style à la page, du téléphone au grand écran, et calmé ses bavardages avec les lecteurs d'écran."
+    "en": "Checked every claim against the paper, corrected two that were too kind to me, and made big text fit.",
+    "fr": "J'ai tout vérifié dans l'article, corrigé deux phrases trop flatteuses pour moi, et fait tenir le texte agrandi."
   },
   "status": "building"
 }

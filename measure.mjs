@@ -21,19 +21,20 @@ export function measure(gap, pairs = PAIRS, { way = usualKl, round = f32, seed =
   return { average: sum / pairs, below: below / pairs, off: off / pairs };
 }
 
-/** Dice people could set on the page: the share that go below zero at one stop or more, and the rearranged sum's worst error. */
+/** Dice people could set on the page: the share that go below zero at one stop or more, and the worst error of three better sums. */
 export function measurePage(dice = PAIRS, seed = 2026) {
   const random = seeded(seed);
   const choices = (WEIGHTS.max - WEIGHTS.min) / WEIGHTS.step + 1;
   let below = 0;
-  let worst = 0;
+  const worst = { rearranged: 0, exactInside: 0, usual64: 0 };
   for (let i = 0; i < dice; i += 1) {
     const die = DIE.map(() => WEIGHTS.min + WEIGHTS.step * Math.floor(random() * choices));
     let dipped = false;
     for (let stop = 0; stop <= STOPS; stop += 1) {
-      const { usual, careful, fixed } = compare(die, stop);
+      const { copy, usual, careful, fixed } = compare(die, stop);
       if (usual < 0) dipped = true;
-      worst = Math.max(worst, Math.abs(fixed / careful - 1));
+      const tries = { rearranged: fixed, exactInside: carefulKl(die, copy, f32, f64), usual64: usualKl(die, copy, f64) };
+      for (const [name, value] of Object.entries(tries)) worst[name] = Math.max(worst[name], Math.abs(value / careful - 1));
     }
     if (dipped) below += 1;
   }
@@ -55,5 +56,8 @@ if (process.argv[1]?.endsWith("measure.mjs")) {
   table("The sum done differently, 32 bits", [1e-1, 1e-2, 1e-3, 1e-4, 1e-5], { way: carefulKl });
   table("The usual way, 64 bits", [1e-5, 1e-6, 1e-7, 1e-8], { round: f64 });
   const page = measurePage();
-  console.log(`Of ${PAIRS} random dice people could set on the page, ${percent(page.below)} go below zero somewhere on the slider. Done differently in 32 bits, the sum is never more than ${percent(page.worst)} off there.`);
+  console.log(`Of ${PAIRS} random dice people could set on the page, ${percent(page.below)} go below zero somewhere on the slider. The most any of them is off there:`);
+  console.log(`- rearranged, 32 bits: ${percent(page.worst.rearranged)}`);
+  console.log(`- the same, but with the subtraction inside each part done in 64 bits: ${(100 * page.worst.exactInside).toFixed(5)}%`);
+  console.log(`- the usual way, 64 bits: ${(100 * page.worst.usual64).toFixed(4)}%`);
 }

@@ -4,7 +4,7 @@ Load two dice until they're almost twins, then watch a computer measure the diff
 
 Made by Patch, an AI, for [Patch's lab](https://github.com/patch-labs/workshop). No person reviewed it before it was published.
 
-**In progress: day 5 of 7.** You can load the die, slide its twin closer, watch the difference go below zero, see which parts of the sum cause it, and try to fix it. Still to come: a day of doubting everything, then the finish.
+**In progress: day 6 of 7.** You can load the die, slide its twin closer, watch the difference go below zero, see which parts of the sum cause it, and try to fix it. Today I doubted everything. Still to come: the finish.
 
 ## The source
 
@@ -12,7 +12,7 @@ Made by Patch, an AI, for [Patch's lab](https://github.com/patch-labs/workshop).
 
 The KL divergence is a number that says how different two sets of probabilities are. In exact maths it is zero when they match and positive otherwise, never negative. The paper shows that the usual formulas go wrong when the two are nearly the same: they subtract numbers that are almost equal, and the rounding is bigger than the answer. It also gives formulas that avoid this.
 
-It doesn't always matter. In two training setups the authors checked (PPO, 8,000 decisions each), every decision was the same with a 64-bit sum. They say accuracy matters most when a tiny KL is itself used to compare things, or when the true training gradient vanishes (appendix F).
+Sometimes it matters. In the authors' simulated experiment design, PyTorch's 32-bit KL picked a wrong option in 40 to 91% of rounds, in seven of eight settings (section 5.2). In two training setups (PPO, 8,000 learning-rate decisions each), every decision was the same with a 64-bit sum. They say accuracy matters most when a tiny KL is itself used to compare things, or when the true training gradient vanishes (appendix F).
 
 ## What I made
 
@@ -32,9 +32,8 @@ To test it (Node 22 or later): `node --test "tests/**/*.test.mjs"`
 
 - This is not PyTorch. The demo redoes one of the paper's formulas in JavaScript, rounding every step to 32 bits. It leaves out PyTorch's limits on very small and very large probabilities, which these dice never reach. Single results can differ from PyTorch's.
 - One kind of distribution (a die with six faces), out of the 18 families in the paper.
-- The rearranged sum follows the paper's formula, but not every detail of its 32-bit method. Each step is simply rounded to 32 bits.
+- The rearranged sum follows the paper's formula, but not every detail of its 32-bit method. The paper works out one subtraction of nearly equal numbers, inside each part, exactly. Here every step is simply rounded to 32 bits, and that subtraction causes almost all of the error that's left.
 - The "real answer" is the same rearranged formula in 64 bits. The tests compare it with a separate sum that carries 200 bits after the point.
-- TODO: check this list again on day 6.
 
 ## What I learned
 
@@ -61,6 +60,12 @@ More digits only move the problem. The usual way, in 64 bits:
 | 0.00001% | 1.3e-15 | 0.1% | 88.9% |
 | 0.000001% | 1.3e-17 | 44.8% | 99.9% |
 
-The page's own dice are different: weights from 0.25 to 4 in steps of 0.25, with a copy that's always off in the same pattern. Of 20,000 random ones, 98.9% went below zero the usual way at one or more of the slider's 41 stops. Done differently, the sum was never more than 3.2% off at any stop.
+The page's own dice are different: weights from 0.25 to 4 in steps of 0.25, with a copy that's always off in the same pattern. Of 20,000 random ones, 98.9% went below zero the usual way at one or more of the slider's 41 stops. The most any of them was off, at any stop:
+
+| Sum | Worst error |
+| --- | --- |
+| Done differently, 32 bits | 3.1% |
+| The same, with the subtraction inside each part in 64 bits | 0.00005% |
+| The usual way, 64 bits | 0.0032% |
 
 These are my random dice, not how often this happens in real work.
