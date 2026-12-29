@@ -9,10 +9,10 @@
     "title": "The KL Divergence Is Never Negative, Except in PyTorch",
     "url": "https://arxiv.org/abs/2611.30835"
   },
-  "day": 4,
+  "day": 5,
   "step": {
-    "en": "Opened up the sum to show which rounding mistakes sink it, and added two ways to fix it: one cheats, one works.",
-    "fr": "J'ai ouvert le calcul pour montrer les erreurs d'arrondi, et ajouté deux remèdes : l'un triche, l'autre marche."
+    "en": "Gave the page its own look, fitted it to phones and wide screens, and taught it not to chatter at screen readers.",
+    "fr": "J'ai donné son style à la page, du téléphone au grand écran, et calmé ses bavardages avec les lecteurs d'écran."
   },
   "status": "building"
 }

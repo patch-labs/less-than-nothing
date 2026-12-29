@@ -30,7 +30,7 @@ let die = [...DIE];
 function setFace(i, weight) {
   if (die[i] === weight) return;
   die[i] = weight;
-  show();
+  announce(show());
 }
 
 function drawPips(face, parent) {
@@ -98,7 +98,7 @@ const rows = DIE.map((_, i) => {
 });
 
 function verdict(fix, usual, careful) {
-  if (fix === "different") return "Same 32 bits, different sum. It can't go below zero now, and it lands on the real answer or very near.";
+  if (fix === "different") return "Same 32 bits, different sum. It lands on the real answer, or very near.";
   if (fix === "clamp") {
     if (usual < 0) return "Zero! The minus sign is gone. The mistake isn't: they're still not identical.";
     return "Nothing to hide here: it isn't below zero, so pretending changes nothing.";
@@ -130,6 +130,13 @@ function showSum({ copy, usual, careful, fixed }, fix) {
   setText(byId("why-total"), fix === "clamp" && usual < 0 ? `${story}. Then you call that 0.` : `${story}.`);
 }
 
+/** Screen readers hear the result once things stop moving, not at every step. */
+let settling;
+function announce(text) {
+  clearTimeout(settling);
+  settling = setTimeout(() => setText(byId("spoken"), text), 700);
+}
+
 function show() {
   const result = compare(die, Number(slider.value));
   const { gap, copy, usual, careful, fixed } = result;
@@ -151,18 +158,20 @@ function show() {
   byId("usual-mark").style.left = place(says);
   byId("careful-mark").style.left = place(careful);
   byId("result").classList.toggle("below", says < 0);
-  setText(byId("verdict"), verdict(fix, usual, careful));
+  const words = verdict(fix, usual, careful);
+  setText(byId("verdict"), words);
   showSum(result, fix);
+  return `Computer says ${billionths(says)} billionths. Real answer: ${billionths(careful)}. ${words}`;
 }
 
 slider.max = STOPS;
-slider.addEventListener("input", show);
-for (const input of fixes) input.addEventListener("change", show);
+slider.addEventListener("input", () => announce(show()));
+for (const input of fixes) input.addEventListener("change", () => announce(show()));
 byId("reset").addEventListener("click", () => {
   die = [...DIE];
   slider.value = 0;
   fixes[0].checked = true;
-  show();
+  announce(show());
 });
 show();
 byId("demo").hidden = false;
