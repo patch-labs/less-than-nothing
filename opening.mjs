@@ -1,5 +1,5 @@
 // The dice the page opens with, and what the slider does to the copy.
-import { carefulKl, copyDie, usualKl } from "./kl.mjs";
+import { carefulKl, carefulTerms, copyDie, f32, f64, usualKl, usualTerms } from "./kl.mjs";
 
 /** The opening weights. Chosen on purpose, because this pair often goes below zero. */
 export const DIE = [3, 1, 1, 2, 1, 2];
@@ -20,5 +20,12 @@ export function snap(weight) {
 export function compare(die, stop, log) {
   const gap = gapAt(stop);
   const copy = copyDie(die, NUDGES, gap);
-  return { gap, copy, usual: usualKl(die, copy, log), careful: carefulKl(die, copy) };
+  return { gap, copy, usual: usualKl(die, copy, f32, log), careful: carefulKl(die, copy), fixed: carefulKl(die, copy, f32) };
+}
+
+/** What each face adds to the sum in 32 bits, and how far that is from the same step in 64 bits. */
+export function parts(die, copy, differently) {
+  const terms = differently ? carefulTerms : usualTerms;
+  const right = terms(die, copy, f64);
+  return terms(die, copy, f32).map((adds, i) => ({ adds, mistake: adds - right[i] }));
 }

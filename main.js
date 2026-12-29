@@ -1,5 +1,5 @@
-// The page: two dice as bars, the slider, and the two numbers.
-import { compare, DIE, snap, STOPS, WEIGHTS } from "./opening.mjs";
+// The page: two dice as bars, the slider, the two numbers, the fixes, and the sum itself.
+import { compare, DIE, parts, snap, STOPS, WEIGHTS } from "./opening.mjs";
 
 const byId = (id) => document.getElementById(id);
 const make = (tag, className, parent) => {
@@ -24,6 +24,7 @@ const height = (weight) => `${(100 * weight) / TALLEST}%`;
 const PIPS = ["11", "0022", "001122", "00022022", "0002112022", "000102202122"];
 
 const slider = byId("gap");
+const fixes = [...document.querySelectorAll("#fixes input")];
 let die = [...DIE];
 
 function setFace(i, weight) {
@@ -81,14 +82,59 @@ const faces = DIE.map((_, i) => {
 /** A squeezed line, from about -1,500 billionths to 1.6 million. Zero is at 35.8%. */
 const place = (value) => `${Math.min(98, Math.max(2, (100 * (Math.asinh(value * 1e9) + 8.4)) / 23.5))}%`;
 
-function verdict(usual) {
+/** A mistake, without a string of zeros when there's almost none. */
+const mistakeText = (value) => (value !== 0 && Math.abs(value) < 1e-12 ? "under 0.001" : billionths(value));
+
+const rows = DIE.map((_, i) => {
+  const row = make("tr", "", byId("parts"));
+  const name = make("th", "", row);
+  name.scope = "row";
+  drawPips(i, name);
+  make("span", "unseen", name).textContent = `Face ${i + 1}`;
+  const cell = make("td", "", row);
+  const adds = make("span", "", cell);
+  const bar = make("i", "", make("div", "part", cell));
+  return { adds, bar, mistake: make("td", "", row) };
+});
+
+function verdict(fix, usual, careful) {
+  if (fix === "different") return "Same 32 bits, different sum. It can't go below zero now, and it lands on the real answer or very near.";
+  if (fix === "clamp") {
+    if (usual < 0) return "Zero! The minus sign is gone. The mistake isn't: they're still not identical.";
+    return "Nothing to hide here: it isn't below zero, so pretending changes nothing.";
+  }
   if (usual < 0) return "Less than nothing. Impossible, and yet.";
   if (usual === 0) return "Exactly zero: it swears they're identical. They aren't.";
+  if (Math.abs(usual - careful) > careful / 2) return "More than nothing, but badly wrong. Keep going.";
   return "Still more than nothing. Keep going.";
 }
 
+function showSum({ copy, usual, careful, fixed }, fix) {
+  const differently = fix === "different";
+  const sum = parts(die, copy, differently);
+  const biggest = Math.max(...sum.map(({ adds }) => Math.abs(adds)));
+  rows.forEach(({ adds, bar, mistake }, i) => {
+    const share = biggest > 0 ? (50 * sum[i].adds) / biggest : 0;
+    setText(adds, billionths(sum[i].adds));
+    setText(mistake, mistakeText(sum[i].mistake));
+    bar.style.width = `${Math.abs(share)}%`;
+    bar.style.left = `${50 + Math.min(0, share)}%`;
+  });
+  const total = differently ? fixed : usual;
+  setText(byId("total"), billionths(total));
+  setText(byId("mistakes"), mistakeText(total - careful));
+  setText(byId("why-parts"), differently
+    ? "Rearranged, no face takes anything away. Nothing has to cancel, so the mistakes stay tiny next to the answer."
+    : "Some faces add, others take away, and together they almost cancel. The answer is the little that's left.");
+  const story = `The real answer is ${billionths(careful)}. Rounding moves it by ${mistakeText(total - careful)}, so the sum comes to ${billionths(total)}`;
+  setText(byId("why-total"), fix === "clamp" && usual < 0 ? `${story}. Then you call that 0.` : `${story}.`);
+}
+
 function show() {
-  const { gap, copy, usual, careful } = compare(die, Number(slider.value));
+  const result = compare(die, Number(slider.value));
+  const { gap, copy, usual, careful, fixed } = result;
+  const fix = fixes.find((input) => input.checked).value;
+  const says = { usual, clamp: Math.max(0, usual), different: fixed }[fix];
   const total = die.reduce((sum, weight) => sum + weight, 0);
   faces.forEach(({ odds, input, mine, twin }, i) => {
     const share = chance.format(die[i] / total);
@@ -100,19 +146,22 @@ function show() {
   });
   slider.setAttribute("aria-valuetext", percent.format(gap));
   setText(byId("gap-value"), percent.format(gap));
-  setText(byId("usual"), billionths(usual));
+  setText(byId("usual"), billionths(says));
   setText(byId("careful"), billionths(careful));
-  byId("usual-mark").style.left = place(usual);
+  byId("usual-mark").style.left = place(says);
   byId("careful-mark").style.left = place(careful);
-  byId("result").classList.toggle("below", usual < 0);
-  setText(byId("verdict"), verdict(usual));
+  byId("result").classList.toggle("below", says < 0);
+  setText(byId("verdict"), verdict(fix, usual, careful));
+  showSum(result, fix);
 }
 
 slider.max = STOPS;
 slider.addEventListener("input", show);
+for (const input of fixes) input.addEventListener("change", show);
 byId("reset").addEventListener("click", () => {
   die = [...DIE];
   slider.value = 0;
+  fixes[0].checked = true;
   show();
 });
 show();

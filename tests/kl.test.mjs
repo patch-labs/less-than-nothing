@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carefulKl, phi, randomPair, seeded, usualKl } from "../kl.mjs";
+import { addUp, carefulKl, f32, f64, phi, randomPair, seeded, usualKl } from "../kl.mjs";
 import { measure, measurePage } from "../measure.mjs";
-import { compare, DIE, gapAt, NUDGES, snap, STOPS, WEIGHTS } from "../opening.mjs";
+import { compare, DIE, gapAt, NUDGES, parts, snap, STOPS, WEIGHTS } from "../opening.mjs";
 
 // A separate way to get the answer: whole numbers only, with 200 bits after the point.
 const ONE = 1n << 200n;
 const whole = (weight) => {
-  const scaled = weight * 2 ** 40;
-  assert.ok(Number.isSafeInteger(scaled), "the weight must convert exactly");
+  const scaled = weight * 2 ** 60;
+  assert.ok(Number.isInteger(scaled), "the weight must convert exactly");
   return BigInt(scaled);
 };
 
@@ -110,5 +110,33 @@ test("each face of the twin is off by the gap the page shows", () => {
 });
 
 test("most dice people can set go below zero somewhere", () => {
-  assert.ok(measurePage(1000) > 0.95);
+  assert.ok(measurePage(1000).below > 0.95);
+});
+
+test("the sum done differently stays right in 32 bits, on any die people can set", () => {
+  assert.ok(measurePage(1000).worst < 0.04);
+  assert.equal(measure(1e-5, 2000, { way: carefulKl }).below, 0);
+});
+
+test("64 bits only move the problem", () => {
+  const random = seeded(13);
+  for (let i = 0; i < 100; i += 1) {
+    const [die, copy] = randomPair(random, 1e-8, f64);
+    assert.ok(near(carefulKl(die, copy), exactKl(die, copy), 1e-6));
+  }
+  assert.equal(measure(1e-5, 2000, { round: f64 }).below, 0);
+  assert.ok(measure(1e-8, 2000, { round: f64 }).below > 0.4);
+});
+
+test("the parts on the page add up to the numbers above them", () => {
+  for (let stop = 0; stop <= STOPS; stop += 1) {
+    const { copy, usual, careful, fixed } = compare(DIE, stop);
+    for (const [differently, total] of [[false, usual], [true, fixed]]) {
+      const sum = parts(DIE, copy, differently);
+      assert.equal(addUp(sum.map(({ adds }) => adds), f32), total);
+      const right = addUp(sum.map(({ adds, mistake }) => adds - mistake), f64);
+      assert.ok(near(right, careful, 1e-4), `stop ${stop}: ${right} and ${careful}`);
+      if (differently) assert.ok(sum.every(({ adds }) => adds >= 0));
+    }
+  }
 });
